@@ -1,26 +1,10 @@
 import { VRButton } from './VRButton.js';
-//import { Proxy } from './proxy.js';
-import { Ball } from './ball.js';
-import { Gun } from './gun.js';
-import { Bullet } from './bullet.js';
-import { Counter } from './counter.js';
 import { SFX } from './sfx.js';
-//import { Test } from './test.js';
-import { NoiseMaterial } from './NoiseMaterial.js';
-import { Panelling } from './panelling.js';
-import { Ceiling } from './ceiling.js';
-import { MouldGeometry } from './MouldGeometry.js';
 import { Leaderboard } from './leaderboard.js';
 
 class App{
     static states = { INTRO: 1, GAME: 2, OVER: 3, NEWLEVEL: 4 }
-    static woodMat = new NoiseMaterial( 'wood', { roughness: 0.3 } );
-    static darkWoodMat = new NoiseMaterial( 'darkwood', { roughness: 0.3 } ); 
-    static oakMat = new NoiseMaterial( 'oak', { roughness: 0.3 } ); 
-    static darkMetalMat = new THREE.MeshStandardMaterial( { color: 0x707070, metalness: 1, roughness: 0.3 } );
-    static metalMat = new THREE.MeshStandardMaterial( { color: 0x999999, metalness: 1, roughness: 0.3 } );
-	static brassMat = new THREE.MeshStandardMaterial( { color: 0xffAA11, metalness: 1, roughness: 0.1 } );
-        
+       
     constructor(){
         const debug = false;
 
@@ -75,7 +59,7 @@ class App{
 	}	
 
     startGame(){
-        this.state = App.states.GAME;
+        /*this.state = App.states.GAME;
         this.gameTime = 0;
         this.ballTime = 2.5;
         this.ballCount = 0;
@@ -92,12 +76,12 @@ class App{
         this.timeCounter.seconds = 0;
         const panel = document.getElementById('openingPanel');
         panel.style.top = '-50%';
-        this.SFX.heart();
+        this.SFX.heart();*/
     }
 
     gameOver(dead = true){
         //return;
-        const panel = document.getElementById('gameoverPanel');
+       /* const panel = document.getElementById('gameoverPanel');
         const details = document.getElementById('details');
 
         let html;
@@ -143,7 +127,7 @@ class App{
 
         this.SFX.gameOver();
 
-        if (dead) this.vrButton.endSession();
+        if (dead) this.vrButton.endSession();*/
     }
 
     random( min, max, int = false ){
@@ -155,7 +139,7 @@ class App{
     initScene(){
         //this.proxy = new Proxy( this.scene );
 
-        const woodMat = App.woodMat;
+        /*const woodMat = App.woodMat;
 
         const geo1 = new THREE.PlaneGeometry( 15, 30 );
         geo1.rotateX( -Math.PI/2 );
@@ -239,7 +223,7 @@ class App{
 		this.scene.background = new THREE.Color( 0x202020 );
 		//this.scene.fog = new THREE.Fog( 0x0a0a0a, 20, 50 );
 
-        delete this.envMap;
+        delete this.envMap;*/
     } 
 
     resize(){
@@ -265,12 +249,12 @@ class App{
         }
         
         function onSelect() {
-            console.log(`BulletTime:${this.userData.bulletTime.toFixed(2)}`);
+           /* console.log(`BulletTime:${this.userData.bulletTime.toFixed(2)}`);
             if (this.userData.bulletTime > 0.25 ){
                 this.userData.bulletTime = 0;
                 scope.bullets.push( new Bullet( scope, this ) );
                 scope.SFX.shoot( 0.1 );
-            }   
+            }  */ 
         }
 
         function onSqueeze() { 
@@ -316,7 +300,7 @@ class App{
     }
 
     updateScore( num,  levelUpdate=false){
-        if (levelUpdate){
+       /* if (levelUpdate){
             this.hitCount++;
             if (this.hitCount >= this.levelHitCount){
                 this.levelNum++;
@@ -329,107 +313,14 @@ class App{
 
         this.score += num;
         if (this.score < 0) this.score = 0;
-        this.scoreCounter.score = this.score;
+        this.scoreCounter.score = this.score;*/
 
         
         //console.log(`Update score ${num} ${this.score}`);
     }
 
-    removeBall( ball, gameOver = false ){
-        const index = this.balls.indexOf( ball );
-        if (index != -1){
-            ball.mesh.material.map.dispose();
-            this.scene.remove( ball.group );
-            this.scene.remove( ball.mesh );
-            this.scene.remove( ball.support );
-            this.balls.splice( index, 1 );
-        }
-        if (gameOver) this.gameOver( true );
-    }
-
-    removeBullet( bullet ){
-        const index = this.bullets.indexOf( bullet );
-        if (index != -1){
-            this.scene.remove( bullet );
-            this.bullets.splice( index, 1 );
-        }
-    }
-
-    newBall(){
-        this.ballCount++;
-
-        const speed = Math.min( 0.05 + 0.01 * this.ballCount, 0.2 );
-
-        let count = 0;
-
-        let xPos = 1;
-
-        if ( this.ballCount > 50 ){
-            const r1 = Math.random();
-            if (r1>0.7){
-                xPos += 4;
-            }else if (r1>0.3){
-                xPos += 2;
-            }
-        }else if (this.ballCount > 10){
-            if (Math.random()>0.5) xPos += 2;
-        }
-
-        if (this.newBallTime>0.5) this.newBallTime -= 0.05;
-        const rand = Math.random();
-
-        let num;
-        const minus = Math.random() > 0.7;
-        const scores = [ 10, 50, 250 ];
-        const leftSide = Math.random()>0.5;
-
-        if ( this.ballCount % this.ball13Count == 0){
-            if (xPos > 3) xPos = 3;
-            num = 13;
-        }else{
-            let index = (xPos-1)/2;
-            num = scores[ index ];
-        }
-
-        if (leftSide) xPos *= -1;
-        
-        const balls = this.balls.filter(  ball => {
-            if (ball.state == Ball.states.FIRED) return false;
-            const offset = ball.mesh.position.x - xPos;
-            return offset * offset < 0.5;
-        });
-
-        if (balls.length > 0){
-            this.ballCount--;
-            return;
-        }
-
-        this.ballTime = 0;
-
-        if ( num==13 ){
-            this.SFX.piano();
-        }else{
-            this.SFX.drum();
-        }
-
-        return new Ball( this.scene, num, minus, xPos, speed, this.levelNum )
-    }
-
-    capture(){
-        const cav = this.renderer.domElement;
-        const base64 = cav.toDataURL('img/png');
-        this.envMap = new THREE.Texture( base64 );
-        this.scene.environment = this.envMap;
-
-        const geo = new THREE.PlaneGeometry();
-        const mat = new THREE.MeshBasicMaterial( { map: this.envMap } );
-        const mesh = new THREE.Mesh( geo, mat );
-        mesh.position.set( -1, 1, -5 );
-        this.scene.add( mesh );
-    }
-
 	render( time, frame ) {  
-        const dt = this.clock.getDelta();
+        /*const dt = this.clock.getDelta();
 
         if ( this.state == App.states.GAME ){
             this.gameTime += dt;
